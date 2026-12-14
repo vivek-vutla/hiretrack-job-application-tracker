@@ -189,6 +189,10 @@ function Tracker({ onUnauthorized }: { onUnauthorized: () => void }) {
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
 
   const normalizedSearch = searchQuery.trim().toLowerCase();
+  const summaryCounts = applications.reduce<Record<JobApplicationStatus, number>>((counts, application) => {
+    counts[application.status] += 1;
+    return counts;
+  }, { APPLIED: 0, INTERVIEW: 0, OFFER: 0, REJECTED: 0, WITHDRAWN: 0 });
   const filteredApplications = applications.filter((application) => {
     const matchesSearch = !normalizedSearch
       || application.company.toLowerCase().includes(normalizedSearch)
@@ -278,6 +282,11 @@ function Tracker({ onUnauthorized }: { onUnauthorized: () => void }) {
 
       {error && <div className="message error" role="alert">{error}</div>}
 
+      <section className="summary-cards" aria-label="Application summary">
+        <SummaryCard label="Total" value={applications.length} />
+        {STATUS_OPTIONS.map((status) => <SummaryCard key={status} label={statusLabel(status)} value={summaryCounts[status]} status={status} />)}
+      </section>
+
       <div className="tracker-toolbar">
         <div><strong>{filteredApplications.length}</strong> {filteredApplications.length === 1 ? "application" : "applications"}{filteredApplications.length !== applications.length && ` of ${applications.length}`}</div>
         <div className="application-filters">
@@ -305,6 +314,10 @@ function Tracker({ onUnauthorized }: { onUnauthorized: () => void }) {
       )}
     </main>
   );
+}
+
+function SummaryCard({ label, value, status }: { label: string; value: number; status?: JobApplicationStatus }) {
+  return <div className={`summary-card${status ? ` summary-${status.toLowerCase()}` : ""}`}><span>{label}</span><strong>{value}</strong></div>;
 }
 
 function ApplicationForm({ form, errors, editing, isSaving, onCancel, onChange, onSubmit }: { form: ApplicationForm; errors: Record<string, string>; editing: boolean; isSaving: boolean; onCancel: () => void; onChange: (field: keyof ApplicationForm, value: string) => void; onSubmit: (event: FormEvent<HTMLFormElement>) => void }) {
