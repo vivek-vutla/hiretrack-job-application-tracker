@@ -68,6 +68,29 @@ async function requestJson<T>(path: string, options: RequestInit = {}) {
   return response.status === 204 ? undefined as T : await response.json() as T;
 }
 
+function exportApplicationsCSV(applications: JobApplication[]) {
+  const headers = ["Company", "Job Title", "Status", "Applied Date", "Job URL", "Notes"];
+  const escapeCell = (value: string | undefined) => {
+    const cell = value ?? "";
+    return /[",\r\n]/.test(cell) ? `"${cell.replace(/"/g, '""')}"` : cell;
+  };
+  const rows = applications.map((application) => [
+    application.company,
+    application.jobTitle,
+    statusLabel(application.status),
+    application.appliedDate,
+    application.jobUrl,
+    application.notes,
+  ].map(escapeCell).join(","));
+  const csv = `\ufeff${headers.join(",")}\r\n${rows.join("\r\n")}`;
+  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "hiretrack-applications.csv";
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
 function today() {
   return new Date().toISOString().slice(0, 10);
 }
@@ -311,7 +334,10 @@ function Tracker({ onUnauthorized }: { onUnauthorized: () => void }) {
             <option value="company-asc">Company A–Z</option>
           </select>
         </div>
-        <button className="submit-button add-button" onClick={openNew} type="button">+ Add application</button>
+        <div className="toolbar-actions">
+          <button className="secondary-button" disabled={visibleApplications.length === 0} onClick={() => exportApplicationsCSV(visibleApplications)} type="button">Export CSV</button>
+          <button className="submit-button add-button" onClick={openNew} type="button">+ Add application</button>
+        </div>
       </div>
 
       {isFormOpen && <ApplicationForm form={form} errors={formErrors} editing={Boolean(editingId)} isSaving={isSaving} onCancel={() => setIsFormOpen(false)} onChange={updateForm} onSubmit={saveApplication} />}
