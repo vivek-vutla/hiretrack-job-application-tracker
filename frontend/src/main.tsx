@@ -20,6 +20,7 @@ type JobApplication = {
   jobUrl?: string;
   status: JobApplicationStatus;
   appliedDate: string;
+  followUpDate?: string;
   notes?: string;
 };
 
@@ -69,7 +70,7 @@ async function requestJson<T>(path: string, options: RequestInit = {}) {
 }
 
 function exportApplicationsCSV(applications: JobApplication[]) {
-  const headers = ["Company", "Job Title", "Status", "Applied Date", "Job URL", "Notes"];
+  const headers = ["Company", "Job Title", "Status", "Applied Date", "Next Follow-up Date", "Job URL", "Notes"];
   const escapeCell = (value: string | undefined) => {
     const cell = value ?? "";
     return /[",\r\n]/.test(cell) ? `"${cell.replace(/"/g, '""')}"` : cell;
@@ -79,6 +80,7 @@ function exportApplicationsCSV(applications: JobApplication[]) {
     application.jobTitle,
     statusLabel(application.status),
     application.appliedDate,
+    application.followUpDate,
     application.jobUrl,
     application.notes,
   ].map(escapeCell).join(","));
@@ -96,7 +98,7 @@ function today() {
 }
 
 function emptyApplication(): ApplicationForm {
-  return { company: "", jobTitle: "", jobUrl: "", status: "APPLIED", appliedDate: today(), notes: "" };
+  return { company: "", jobTitle: "", jobUrl: "", status: "APPLIED", appliedDate: today(), followUpDate: "", notes: "" };
 }
 
 function App() {
@@ -260,7 +262,7 @@ function Tracker({ onUnauthorized }: { onUnauthorized: () => void }) {
 
   const openEdit = (application: JobApplication) => {
     setEditingId(application.id);
-    setForm({ company: application.company, jobTitle: application.jobTitle, jobUrl: application.jobUrl ?? "", status: application.status, appliedDate: application.appliedDate, notes: application.notes ?? "" });
+    setForm({ company: application.company, jobTitle: application.jobTitle, jobUrl: application.jobUrl ?? "", status: application.status, appliedDate: application.appliedDate, followUpDate: application.followUpDate ?? "", notes: application.notes ?? "" });
     setFormErrors({});
     setIsFormOpen(true);
   };
@@ -279,7 +281,7 @@ function Tracker({ onUnauthorized }: { onUnauthorized: () => void }) {
     try {
       const saved = await requestJson<JobApplication>(editingId ? `/applications/${editingId}` : "/applications", {
         method: editingId ? "PUT" : "POST",
-        body: JSON.stringify({ ...form, company: form.company.trim(), jobTitle: form.jobTitle.trim(), jobUrl: (form.jobUrl ?? "").trim(), notes: (form.notes ?? "").trim() }),
+        body: JSON.stringify({ ...form, company: form.company.trim(), jobTitle: form.jobTitle.trim(), jobUrl: (form.jobUrl ?? "").trim(), followUpDate: form.followUpDate || null, notes: (form.notes ?? "").trim() }),
       });
       setApplications((current) => editingId ? current.map((item) => item.id === editingId ? saved : item) : [saved, ...current]);
       setIsFormOpen(false);
@@ -370,6 +372,7 @@ function ApplicationForm({ form, errors, editing, isSaving, onCancel, onChange, 
           <Field label="Job URL" name="jobUrl" value={form.jobUrl ?? ""} error={errors.jobUrl} onChange={onChange} type="url" />
           <div><label htmlFor="status">Status</label><select id="status" value={form.status} onChange={(event) => onChange("status", event.target.value)}>{STATUS_OPTIONS.map((status) => <option key={status} value={status}>{statusLabel(status)}</option>)}</select></div>
           <Field label="Applied date" name="appliedDate" value={form.appliedDate} error={errors.appliedDate} onChange={onChange} type="date" />
+          <Field label="Next follow-up (optional)" name="followUpDate" value={form.followUpDate ?? ""} error={errors.followUpDate} onChange={onChange} type="date" />
           <div className="full-field"><label htmlFor="notes">Notes</label><textarea id="notes" value={form.notes ?? ""} onChange={(event) => onChange("notes", event.target.value)} placeholder="Add interview details, contacts, or next steps" rows={4} /></div>
         </div>
         <div className="form-actions"><button className="secondary-button" onClick={onCancel} type="button">Cancel</button><button className="submit-button add-button" disabled={isSaving} type="submit">{isSaving ? "Saving..." : editing ? "Save changes" : "Add application"}</button></div>
@@ -383,7 +386,8 @@ function Field({ label, name, value, error, onChange, type = "text" }: { label: 
 }
 
 function ApplicationCard({ application, onEdit, onDelete }: { application: JobApplication; onEdit: (application: JobApplication) => void; onDelete: (id: string) => void }) {
-  return <article className="application-card"><div className="application-card-heading"><div><p className="company-name">{application.company}</p><h2>{application.jobTitle}</h2></div><span className={`status status-${application.status.toLowerCase()}`}>{statusLabel(application.status)}</span></div><div className="application-meta"><span>Applied {formatDate(application.appliedDate)}</span>{application.jobUrl && <a href={application.jobUrl} target="_blank" rel="noreferrer">View posting ↗</a>}</div>{application.notes && <p className="application-notes">{application.notes}</p>}<div className="card-actions"><button className="text-button" onClick={() => onEdit(application)} type="button">Edit</button><button className="text-button danger" onClick={() => onDelete(application.id)} type="button">Delete</button></div></article>;
+  const overdue = Boolean(application.followUpDate && application.followUpDate < today());
+  return <article className="application-card"><div className="application-card-heading"><div><p className="company-name">{application.company}</p><h2>{application.jobTitle}</h2></div><span className={`status status-${application.status.toLowerCase()}`}>{statusLabel(application.status)}</span></div><div className="application-meta"><span>Applied {formatDate(application.appliedDate)}</span>{application.followUpDate && <span className={overdue ? "follow-up overdue" : "follow-up"}>{overdue ? "Overdue follow-up: " : "Follow up: "}{formatDate(application.followUpDate)}</span>}{application.jobUrl && <a href={application.jobUrl} target="_blank" rel="noreferrer">View posting ↗</a>}</div>{application.notes && <p className="application-notes">{application.notes}</p>}<div className="card-actions"><button className="text-button" onClick={() => onEdit(application)} type="button">Edit</button><button className="text-button danger" onClick={() => onDelete(application.id)} type="button">Delete</button></div></article>;
 }
 
 function statusLabel(status: JobApplicationStatus) { return status.charAt(0) + status.slice(1).toLowerCase(); }

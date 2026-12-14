@@ -14,5 +14,6 @@ public record JobApplicationRequest(
         @Pattern(regexp = "^$|https?://\\S+$", message = "must be a valid HTTP or HTTPS URL") String jobUrl,
         @NotNull JobApplicationStatus status,
         @NotNull LocalDate appliedDate,
+        LocalDate followUpDate,
         @Size(max = 10000) String notes) {
 }

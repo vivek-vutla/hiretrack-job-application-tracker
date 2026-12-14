@@ -48,6 +48,9 @@ public class JobApplication {
     @Column(name = "applied_date", nullable = false)
     private LocalDate appliedDate;
 
+    @Column(name = "follow_up_date")
+    private LocalDate followUpDate;
+
     @Column(columnDefinition = "TEXT")
     private String notes;
 
@@ -61,9 +64,9 @@ public class JobApplication {
     }
 
     public JobApplication(User user, String company, String jobTitle, String jobUrl,
-            JobApplicationStatus status, LocalDate appliedDate, String notes) {
+            JobApplicationStatus status, LocalDate appliedDate, LocalDate followUpDate, String notes) {
         this.user = user;
-        update(company, jobTitle, jobUrl, status, appliedDate, notes);
+        update(company, jobTitle, jobUrl, status, appliedDate, followUpDate, notes);
     }
 
     @PrePersist
@@ -79,12 +82,13 @@ public class JobApplication {
     }
 
     public void update(String company, String jobTitle, String jobUrl,
-            JobApplicationStatus status, LocalDate appliedDate, String notes) {
+            JobApplicationStatus status, LocalDate appliedDate, LocalDate followUpDate, String notes) {
         this.company = company;
         this.jobTitle = jobTitle;
         this.jobUrl = jobUrl;
         this.status = status;
         this.appliedDate = appliedDate;
+        this.followUpDate = followUpDate;
         this.notes = notes;
     }
 
@@ -95,6 +99,7 @@ public class JobApplication {
     public String getJobUrl() { return jobUrl; }
     public JobApplicationStatus getStatus() { return status; }
     public LocalDate getAppliedDate() { return appliedDate; }
+    public LocalDate getFollowUpDate() { return followUpDate; }
     public String getNotes() { return notes; }
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }

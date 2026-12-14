@@ -52,6 +52,6 @@ class JobApplicationServiceTest {
 
     private JobApplicationRequest request() {
         return new JobApplicationRequest("Acme", "Engineer", "https://acme.example/jobs/1",
-                JobApplicationStatus.APPLIED, LocalDate.of(2026, 12, 14), "Follow up next week");
+                JobApplicationStatus.APPLIED, LocalDate.of(2026, 12, 14), LocalDate.of(2026, 12, 21), "Follow up next week");
     }
 }

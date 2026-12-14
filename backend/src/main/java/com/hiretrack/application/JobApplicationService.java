@@ -37,13 +37,13 @@ public class JobApplicationService {
         User user = userRepository.findByEmail(email).orElseThrow(() -> new NotFoundException("User not found"));
         return JobApplicationResponse.from(applicationRepository.save(new JobApplication(
                 user, request.company().trim(), request.jobTitle().trim(), blankToNull(request.jobUrl()),
-                request.status(), request.appliedDate(), blankToNull(request.notes()))));
+                request.status(), request.appliedDate(), request.followUpDate(), blankToNull(request.notes()))));
     }
 
     public JobApplicationResponse update(String email, UUID id, JobApplicationRequest request) {
         JobApplication application = findOwned(email, id);
         application.update(request.company().trim(), request.jobTitle().trim(), blankToNull(request.jobUrl()),
-                request.status(), request.appliedDate(), blankToNull(request.notes()));
+                request.status(), request.appliedDate(), request.followUpDate(), blankToNull(request.notes()));
         return JobApplicationResponse.from(applicationRepository.save(application));
     }
 
