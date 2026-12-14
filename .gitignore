@@ -1,0 +1,18 @@
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+frontend/.env.*
+
+# Backend
+backend/target/
+backend/.mvn/
+backend/.env
+backend/.env.*
+
+# Local development
+*.log
+.DS_Store
+.idea/
+*.iml
+.vscode/settings.json
