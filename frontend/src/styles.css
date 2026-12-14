@@ -91,6 +91,10 @@ input[aria-invalid="true"] { border-color: #c64444; }
 .tracker-subtitle { color: #63708a; margin-bottom: 0; }
 .tracker-toolbar { border-bottom: 1px solid #e3e7f0; color: #778198; margin-bottom: 1.5rem; padding-bottom: 1rem; }
 .tracker-toolbar strong { color: #172033; font-size: 1.2rem; }
+.application-filters { display: flex; gap: 0.6rem; margin-left: auto; margin-right: 1rem; }
+.application-filters input, .application-filters select { padding: 0.65rem 0.75rem; width: auto; }
+.application-filters input { min-width: 220px; }
+.visually-hidden { height: 1px; margin: -1px; overflow: hidden; position: absolute; width: 1px; clip: rect(0, 0, 0, 0); }
 .secondary-button { background: #fff; border: 1px solid #d6dce8; border-radius: 9px; color: #172033; cursor: pointer; font: inherit; font-weight: 700; padding: 0.75rem 1rem; }
 .secondary-button:hover { border-color: #3157d5; color: #3157d5; }
 .add-button { display: inline-block; margin-top: 0; width: auto; }
@@ -130,6 +134,9 @@ select:focus, textarea:focus { border-color: #3157d5; box-shadow: 0 0 0 3px rgba
   .tracker-shell { padding: 2rem 1rem 3rem; }
   .tracker-header { align-items: flex-start; gap: 1rem; }
   .tracker-header h1 { font-size: 2.8rem; }
+  .tracker-toolbar { align-items: stretch; flex-wrap: wrap; gap: 0.75rem; }
+  .application-filters { flex-basis: 100%; margin: 0; order: 3; }
+  .application-filters input, .application-filters select { min-width: 0; width: 100%; }
   .form-grid, .application-list { grid-template-columns: 1fr; }
   .form-grid .full-field { grid-column: auto; }
   .application-card-heading { align-items: flex-start; flex-direction: column; }

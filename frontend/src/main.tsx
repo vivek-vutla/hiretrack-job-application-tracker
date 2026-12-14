@@ -178,6 +178,8 @@ function AuthCard({ onAuthenticated }: { onAuthenticated: () => void }) {
 
 function Tracker({ onUnauthorized }: { onUnauthorized: () => void }) {
   const [applications, setApplications] = useState<JobApplication[]>([]);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<JobApplicationStatus | "ALL">("ALL");
   const [form, setForm] = useState<ApplicationForm>(emptyApplication());
   const [editingId, setEditingId] = useState<string | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -185,6 +187,15 @@ function Tracker({ onUnauthorized }: { onUnauthorized: () => void }) {
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState("");
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
+
+  const normalizedSearch = searchQuery.trim().toLowerCase();
+  const filteredApplications = applications.filter((application) => {
+    const matchesSearch = !normalizedSearch
+      || application.company.toLowerCase().includes(normalizedSearch)
+      || application.jobTitle.toLowerCase().includes(normalizedSearch);
+    const matchesStatus = statusFilter === "ALL" || application.status === statusFilter;
+    return matchesSearch && matchesStatus;
+  });
 
   const loadApplications = async () => {
     setIsLoading(true);
@@ -268,7 +279,16 @@ function Tracker({ onUnauthorized }: { onUnauthorized: () => void }) {
       {error && <div className="message error" role="alert">{error}</div>}
 
       <div className="tracker-toolbar">
-        <div><strong>{applications.length}</strong> {applications.length === 1 ? "application" : "applications"}</div>
+        <div><strong>{filteredApplications.length}</strong> {filteredApplications.length === 1 ? "application" : "applications"}{filteredApplications.length !== applications.length && ` of ${applications.length}`}</div>
+        <div className="application-filters">
+          <label className="visually-hidden" htmlFor="application-search">Search applications</label>
+          <input id="application-search" onChange={(event) => setSearchQuery(event.target.value)} placeholder="Search company or title" type="search" value={searchQuery} />
+          <label className="visually-hidden" htmlFor="status-filter">Filter by status</label>
+          <select id="status-filter" onChange={(event) => setStatusFilter(event.target.value as JobApplicationStatus | "ALL")} value={statusFilter}>
+            <option value="ALL">All statuses</option>
+            {STATUS_OPTIONS.map((status) => <option key={status} value={status}>{statusLabel(status)}</option>)}
+          </select>
+        </div>
         <button className="submit-button add-button" onClick={openNew} type="button">+ Add application</button>
       </div>
 
@@ -276,9 +296,11 @@ function Tracker({ onUnauthorized }: { onUnauthorized: () => void }) {
 
       {isLoading ? <div className="empty-state">Loading your applications...</div> : applications.length === 0 ? (
         <div className="empty-state"><h2>No applications yet</h2><p>Add your first opportunity to start tracking your search.</p><button className="submit-button add-button" onClick={openNew} type="button">Add your first application</button></div>
+      ) : filteredApplications.length === 0 ? (
+        <div className="empty-state"><h2>No matching applications</h2><p>Try a different company, job title, or status filter.</p></div>
       ) : (
         <section className="application-list" aria-label="Job applications">
-          {applications.map((application) => <ApplicationCard application={application} key={application.id} onDelete={deleteApplication} onEdit={openEdit} />)}
+          {filteredApplications.map((application) => <ApplicationCard application={application} key={application.id} onDelete={deleteApplication} onEdit={openEdit} />)}
         </section>
       )}
     </main>
