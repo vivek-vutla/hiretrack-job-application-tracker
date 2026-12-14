@@ -4,6 +4,7 @@ import "./styles.css";
 
 type AuthMode = "login" | "register";
 type JobApplicationStatus = "APPLIED" | "INTERVIEW" | "OFFER" | "REJECTED" | "WITHDRAWN";
+type ApplicationSort = "date-desc" | "date-asc" | "company-asc";
 
 type ApiError = {
   message?: string;
@@ -180,6 +181,7 @@ function Tracker({ onUnauthorized }: { onUnauthorized: () => void }) {
   const [applications, setApplications] = useState<JobApplication[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<JobApplicationStatus | "ALL">("ALL");
+  const [sortBy, setSortBy] = useState<ApplicationSort>("date-desc");
   const [form, setForm] = useState<ApplicationForm>(emptyApplication());
   const [editingId, setEditingId] = useState<string | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -199,6 +201,11 @@ function Tracker({ onUnauthorized }: { onUnauthorized: () => void }) {
       || application.jobTitle.toLowerCase().includes(normalizedSearch);
     const matchesStatus = statusFilter === "ALL" || application.status === statusFilter;
     return matchesSearch && matchesStatus;
+  });
+  const visibleApplications = [...filteredApplications].sort((left, right) => {
+    if (sortBy === "company-asc") return left.company.localeCompare(right.company);
+    const dateComparison = left.appliedDate.localeCompare(right.appliedDate);
+    return sortBy === "date-desc" ? -dateComparison : dateComparison;
   });
 
   const loadApplications = async () => {
@@ -297,6 +304,12 @@ function Tracker({ onUnauthorized }: { onUnauthorized: () => void }) {
             <option value="ALL">All statuses</option>
             {STATUS_OPTIONS.map((status) => <option key={status} value={status}>{statusLabel(status)}</option>)}
           </select>
+          <label className="visually-hidden" htmlFor="application-sort">Sort applications</label>
+          <select id="application-sort" onChange={(event) => setSortBy(event.target.value as ApplicationSort)} value={sortBy}>
+            <option value="date-desc">Newest first</option>
+            <option value="date-asc">Oldest first</option>
+            <option value="company-asc">Company A–Z</option>
+          </select>
         </div>
         <button className="submit-button add-button" onClick={openNew} type="button">+ Add application</button>
       </div>
@@ -309,7 +322,7 @@ function Tracker({ onUnauthorized }: { onUnauthorized: () => void }) {
         <div className="empty-state"><h2>No matching applications</h2><p>Try a different company, job title, or status filter.</p></div>
       ) : (
         <section className="application-list" aria-label="Job applications">
-          {filteredApplications.map((application) => <ApplicationCard application={application} key={application.id} onDelete={deleteApplication} onEdit={openEdit} />)}
+          {visibleApplications.map((application) => <ApplicationCard application={application} key={application.id} onDelete={deleteApplication} onEdit={openEdit} />)}
         </section>
       )}
     </main>
